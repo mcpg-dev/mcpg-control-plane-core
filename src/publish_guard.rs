@@ -1538,7 +1538,7 @@ mcp:
     fn refuses_a_tenant_license_block() {
         for cfg in [
             "license:\n  non_production_use: true\n",
-            "license:\n  token: \"eyJhbGciOiJFZERTQSJ9.e30.sig\"\n  pubkey_pem: \"-----BEGIN PUBLIC KEY-----\"\n",
+            "license:\n  token: \"eyJhbGciOiJFZERTQSJ9.e30.sig\"\n  token_file: /etc/mcpg/license.jwt\n",
             "license: {}\n",
             "[license]\nnon_production_use = true\n",
         ] {
