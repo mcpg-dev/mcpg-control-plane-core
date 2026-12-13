@@ -1,6 +1,6 @@
 [package]
 name = "mcpg-control-plane-core"
-version = "0.1.0-rc.20"
+version = "0.1.0-rc.22"
 edition = "2024"
 license = "Apache-2.0"
 description = "Shared types, traits, and protocol definitions for the MCPG Control Plane."
@@ -21,7 +21,7 @@ tier2 = ["postgres"]
 kms = ["dep:reqwest"]
 
 [dependencies]
-mcpg-control-plane-license = { git = "https://github.com/mcpg-dev/mcpg-control-plane-license", tag = "v0.1.0-rc.18", version = "=0.1.0-rc.18" }
+mcpg-control-plane-license = { git = "https://github.com/mcpg-dev/mcpg-control-plane-license", tag = "v0.1.0-rc.20", version = "=0.1.0-rc.20" }
 sha2 = "0.11"
 # Async runtime
 tokio = { version = "1", features = ["full"] }
@@ -67,7 +67,7 @@ jsonwebtoken = { version = "11.1", default-features = false, features = ["aws_lc
 rustls = { version = "0.23", default-features = false, features = ["std", "aws_lc_rs"] }
 
 # DB
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "macros", "chrono", "uuid", "json", "migrate"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "macros", "chrono", "uuid", "json", "migrate"] }
 
 # gRPC types (compiled from proto/)
 prost = "0.14"
@@ -96,7 +96,7 @@ proptest = "1"
 # Postgres + RLS test pulls a Postgres-flavoured sqlx through
 # the `postgres` feature. Skipped at runtime unless
 # MCPG_POSTGRES_TEST_URL is set.
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "uuid"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "uuid"] }
 uuid = { version = "1", features = ["v4"] }
 # Stubs Vault Transit for the `kms` cipher test.
 wiremock = "0.6"

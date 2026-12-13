@@ -27,6 +27,7 @@ mod tests {
             .flat_map(|m| {
                 let code: Vec<&str> = m
                     .sql
+                    .as_str()
                     .lines()
                     .filter(|line| !line.trim_start().starts_with("--"))
                     .collect();
