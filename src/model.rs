@@ -80,7 +80,12 @@ pub struct Instance {
     pub instance_uid: String,
     pub version: String,
     pub labels: BTreeMap<String, String>,
+    /// What the gateway does. An operator's quarantine is not in it: see
+    /// [`Self::shown_state`].
     pub state: InstanceState,
+    /// Since when an operator holds the instance in quarantine.
+    #[serde(default)]
+    pub quarantined_at: Option<DateTime<Utc>>,
     pub last_seen_at: Option<DateTime<Utc>>,
     /// Last time this instance actually served traffic. `last_seen_at` is a
     /// heartbeat and moves even when nobody is using it; this does not.
@@ -108,6 +113,17 @@ pub struct Instance {
     #[serde(default)]
     pub placement: InstancePlacement,
     pub created_at: DateTime<Utc>,
+}
+
+impl Instance {
+    /// The state an operator sees: `quarantined` while the instance is in
+    /// quarantine, whatever its gateway does.
+    pub fn shown_state(&self) -> InstanceState {
+        match self.quarantined_at {
+            Some(_) => InstanceState::Quarantined,
+            None => self.state,
+        }
+    }
 }
 
 /// The cell an instance was scheduled onto.
@@ -147,7 +163,7 @@ pub enum InstanceState {
     Stale,
     /// >300s since last heartbeat OR explicit deregister.
     Departed,
-    /// Operator-initiated; refuses commands.
+    /// Operator-initiated: no access to the control plane until revived.
     Quarantined,
 }
 

@@ -144,9 +144,65 @@ pub fn at_least(version: &str, floor: &GatewayVersion) -> bool {
     GatewayVersion::parse(version).is_some_and(|v| v >= *floor)
 }
 
+/// Whether a gateway reporting `version` reads
+/// `gateway.server.trusted_proxy_hops`: `0.12.3` and later `0.12` releases,
+/// and `0.13.0` and later. An earlier release refuses a config that has the
+/// key, so a version that says nothing about the build, the pre-releases of
+/// `0.13.0` included, does not.
+pub fn reads_trusted_proxy_hops(version: &str) -> bool {
+    let Some(version) = GatewayVersion::parse(version) else {
+        return false;
+    };
+    let release = |core| GatewayVersion {
+        core,
+        pre: Vec::new(),
+    };
+    let on_the_0_12_line = matches!(version.core, (0, 12, _));
+    version >= release((0, 13, 0)) || (on_the_0_12_line && version >= release((0, 12, 3)))
+}
+
+/// Whether a gateway reporting `version` reads
+/// `gateway.server.trust_forwarded_host`: `0.13.0` and later. In `0.12.3` the
+/// host follows `trust_proxy_ip`.
+pub fn reads_trust_forwarded_host(version: &str) -> bool {
+    at_least(
+        version,
+        &GatewayVersion {
+            core: (0, 13, 0),
+            pre: Vec::new(),
+        },
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_release_known_to_read_a_proxy_key_does() {
+        for reads in ["0.13.0", "v0.13.0", "0.13.1", "0.14.0-rc.1", "1.0.0-rc.1"] {
+            assert!(reads_trusted_proxy_hops(reads), "{reads}");
+            assert!(reads_trust_forwarded_host(reads), "{reads}");
+        }
+        for hops_only in ["0.12.3", "v0.12.3", "0.12.4-rc.1", "0.12.10"] {
+            assert!(reads_trusted_proxy_hops(hops_only), "{hops_only}");
+            assert!(!reads_trust_forwarded_host(hops_only), "{hops_only}");
+        }
+        for does_not in [
+            "0.11.2",
+            "0.12.2",
+            "0.12.3-rc.1",
+            "0.13.0-canary.1129",
+            "0.13.0-rc.1",
+            "0.0.0",
+            "operator-default",
+            "latest",
+            "",
+        ] {
+            assert!(!reads_trusted_proxy_hops(does_not), "{does_not}");
+            assert!(!reads_trust_forwarded_host(does_not), "{does_not}");
+        }
+    }
 
     #[test]
     fn builds_released_before_the_split_are_known() {
